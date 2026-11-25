@@ -117,18 +117,12 @@ class ImplementasiController extends Controller
      */
     public function store(Request $request)
     {
-        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual)
-        $instansiId = $request->instansi_id;
-        if (!empty($instansiId) && !is_numeric($instansiId)) {
-            $newInstansi = \App\Models\Instansi::create([
-                'nama_instansi' => $instansiId,
-                'jenis_instansi' => 'KSP', // Default
-            ]);
-            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
-        }
+        $instansiRules = is_numeric($request->instansi_id)
+            ? 'required|exists:instansis,instansi_id'
+            : 'required|string|max:255';
 
         $request->validate([
-            'instansi_id' => 'required|exists:instansis,instansi_id',
+            'instansi_id' => $instansiRules,
             'aplikasi_id' => 'required|array',
             'aplikasi_id.*' => 'required|exists:master_aplikasis,aplikasi_id',
             'tanggal_pelatihan' => 'required|date',
@@ -149,6 +143,16 @@ class ImplementasiController extends Controller
             'status_go_live' => 'nullable|string',
             'status' => 'nullable|string',
         ]);
+
+        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual) setelah validasi lolos
+        $instansiId = $request->instansi_id;
+        if (!empty($instansiId) && !is_numeric($instansiId)) {
+            $newInstansi = \App\Models\Instansi::firstOrCreate(
+                ['nama_instansi' => trim($instansiId)],
+                ['jenis_instansi' => 'KSP']
+            );
+            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
+        }
 
         // Generate Nomor Implementasi: IMP/SUPER/YYYY/001
         $year = date('Y');
@@ -450,18 +454,12 @@ class ImplementasiController extends Controller
             $request->merge(['waktu_go_live' => str_replace('.', ':', trim($request->waktu_go_live))]);
         }
 
-        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual)
-        $instansiId = $request->instansi_id;
-        if (!empty($instansiId) && !is_numeric($instansiId)) {
-            $newInstansi = \App\Models\Instansi::create([
-                'nama_instansi' => $instansiId,
-                'jenis_instansi' => 'KSP', // Default
-            ]);
-            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
-        }
+        $instansiRules = is_numeric($request->instansi_id)
+            ? 'required|exists:instansis,instansi_id'
+            : 'required|string|max:255';
 
         $request->validate([
-            'instansi_id' => 'required|exists:instansis,instansi_id',
+            'instansi_id' => $instansiRules,
             'aplikasi_id' => 'required|array',
             'aplikasi_id.*' => 'required|exists:master_aplikasis,aplikasi_id',
             'tanggal_pelatihan' => 'required|date',
@@ -482,6 +480,16 @@ class ImplementasiController extends Controller
             'status_go_live' => 'nullable|string',
             'status' => 'nullable|string',
         ]);
+
+        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual) setelah validasi lolos
+        $instansiId = $request->instansi_id;
+        if (!empty($instansiId) && !is_numeric($instansiId)) {
+            $newInstansi = \App\Models\Instansi::firstOrCreate(
+                ['nama_instansi' => trim($instansiId)],
+                ['jenis_instansi' => 'KSP']
+            );
+            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
+        }
 
         $berita_acara_path = $implementasi->berita_acara;
         if ($request->hasFile('berita_acara')) {

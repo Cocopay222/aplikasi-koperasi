@@ -375,13 +375,7 @@ class AuthController extends Controller
             ->first();
 
         if (!$resetData) {
-            // Debug: cek nilai yang diterima
-            $dbToken = DB::table('password_reset_tokens')->where('email', $request->email)->first();
-            $debugInfo = 'Email diterima: ' . $request->email . ' | ';
-            $debugInfo .= 'Token diterima (20): ' . substr($request->token, 0, 20) . ' | ';
-            $debugInfo .= 'Token di DB (20): ' . ($dbToken ? substr($dbToken->token, 0, 20) : 'TIDAK ADA') . ' | ';
-            $debugInfo .= 'Cocok: ' . ($dbToken && $dbToken->token === $request->token ? 'YA' : 'TIDAK');
-            return back()->withErrors(['email' => 'Token tidak valid. DEBUG: ' . $debugInfo]);
+            return back()->withErrors(['email' => 'Tautan atau token reset kata sandi tidak valid atau sudah digunakan.']);
         }
 
         $tokenAge = Carbon::parse($resetData->created_at)->diffInMinutes(Carbon::now());
