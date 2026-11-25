@@ -253,7 +253,7 @@ class TicketController extends Controller
         $ticket = Ticket::with(['pelapor.instansi', 'aplikasi', 'kategori', 'picSupport'])->where('ticket_id', $ticket_id)->firstOrFail();
         
         // Ensure user is authorized to view it
-        if (Auth::user()->role === \App\Enums\UserRole::PELAPOR->value && $ticket->pelapor_id !== Auth::id()) {
+        if (Auth::user()->role === \App\Enums\UserRole::PELAPOR && $ticket->pelapor_id !== Auth::id()) {
             abort(403);
         }
 
@@ -551,7 +551,6 @@ class TicketController extends Controller
                 'Tanggal Lapor',
                 'Aplikasi',
                 'Kategori Kendala',
-                'Tingkat Urgensi',
                 'Permasalahan',
                 'Status',
                 'PIC Support',
@@ -568,7 +567,6 @@ class TicketController extends Controller
                     $t->tanggal_input ? $t->tanggal_input->format('d/m/Y H:i') : '-',
                     $t->aplikasi?->nama_aplikasi ?? '-',
                     $t->kategori?->nama_kategori ?? '-',
-                    $t->urgensi ?? 'Sedang',
                     $t->permasalahan,
                     $statusStr,
                     $t->picSupport?->nama ?? 'Belum Ditugaskan',

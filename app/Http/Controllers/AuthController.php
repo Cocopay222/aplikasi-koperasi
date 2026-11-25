@@ -41,7 +41,7 @@ class AuthController extends Controller
         ]);
 
         try {
-            if (Auth::attempt($credentials)) {
+            if (Auth::attempt($credentials, $request->boolean('remember'))) {
                 // Cek apakah akun Pelapor sudah diverifikasi oleh Tim Support
                 if (Auth::user()->role === UserRole::PELAPOR && !Auth::user()->is_verified) {
                     Auth::logout();
