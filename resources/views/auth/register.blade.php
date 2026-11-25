@@ -212,7 +212,7 @@
                 content.style.display = 'flex';
                 content.classList.add('loaded');
             }
-        }, 800);
+        }, 120);
     });
 </script>
 @endsection

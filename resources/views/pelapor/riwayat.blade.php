@@ -606,7 +606,7 @@
         setTimeout(function () {
             if(skeleton) skeleton.style.display = 'none';
             if(content) content.style.display = 'block';
-        }, 800);
+        }, 120);
 
         document.querySelectorAll('.clickable-row').forEach(row => {
             row.addEventListener('click', function(e) {

@@ -111,7 +111,7 @@
     @endif
 
     @if(request()->anyFilled(['search', 'status', 'aplikasi_id', 'kategori_id']))
-        <a href="{{ route('support.prioritas') }}" class="btn btn-ghost" style="padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; color: #ef4444; border: 1px solid #fecaca; background: #fef2f2; text-decoration: none; font-weight: 600;">
+        <a href="{{ route('support.prioritas') }}" class="btn btn-reset-filter">
             Reset Filter
         </a>
     @endif
@@ -1086,7 +1086,7 @@
             skeleton.style.display = 'none';
             content.style.display = 'block';
             content.classList.add('loaded');
-        }, 1200);
+        }, 120);
 
         document.getElementById('search-input').addEventListener('keyup', function() {
             let filter = this.value.toLowerCase();

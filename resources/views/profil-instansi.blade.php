@@ -283,7 +283,7 @@
                         skeleton.style.display = 'none';
                         content.style.display = 'block';
                         content.classList.add('loaded');
-                    }, 800);
+                    }, 120);
                 }
             });
         </script>

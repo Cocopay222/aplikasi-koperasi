@@ -154,10 +154,29 @@
     }
     
     .dark-mode .dashboard-card {
-        background: #1e293b;
-        color: #f8fafc;
+        background: var(--paper-raised);
+        color: var(--ink);
+        border: 1px solid var(--line);
         box-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
+    .dark-mode .implementasi-table th {
+        background-color: var(--paper-sunken);
+        color: var(--ink);
+        border-bottom-color: var(--line);
+    }
+    .dark-mode .implementasi-table td {
+        border-bottom-color: var(--line);
+        color: var(--ink);
+    }
+    .dark-mode .progress-container {
+        background-color: #334155;
+    }
+    .dark-mode .badge-abu { background-color: #334155; color: #cbd5e1; }
+    .dark-mode .badge-biru { background-color: rgba(95, 158, 160, 0.2); color: #99d5d7; }
+    .dark-mode .badge-kuning { background-color: rgba(234, 179, 8, 0.2); color: #fde047; }
+    .dark-mode .badge-oranye { background-color: rgba(249, 115, 22, 0.2); color: #fdba74; }
+    .dark-mode .badge-merah { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .dark-mode .badge-hijau { background-color: rgba(34, 197, 94, 0.2); color: #86efac; }
     
     .dark-mode .implementasi-table th {
         background-color: #0f172a;

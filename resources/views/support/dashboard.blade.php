@@ -89,17 +89,17 @@
 </div>
 
 @if($pendingUsers->count() > 0)
-<div class="fade-up" style="animation-delay: 0.2s; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(145deg, #fffbeb, #fef3c7); border-left: 4px solid #f59e0b; padding: 16px 24px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<div class="fade-up verify-banner" style="animation-delay: 0.2s;">
     <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="background: #fef08a; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);">
+        <div class="verify-banner-icon">
             <img src="{{ asset('bell.png') }}" alt="Notification" style="width: 26px; height: 26px; object-fit: contain;">
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
-            <div style="font-weight: 700; color: #92400e; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+            <div class="verify-banner-title">
                 {{ __('messages.permintaan_verifikasi') }}
                 <span style="background: #ef4444; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: 600; letter-spacing: 0.5px;">{{ $pendingUsers->count() }} {{ __('messages.baru') }}</span>
             </div>
-            <div style="color: #b45309; font-size: 0.9rem;">{{ __('messages.akun_menunggu', ['count' => $pendingUsers->count()]) }}</div>
+            <div class="verify-banner-desc">{{ __('messages.akun_menunggu', ['count' => $pendingUsers->count()]) }}</div>
         </div>
     </div>
     <button class="btn" style="background: #f59e0b; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);" onmouseover="this.style.background='#d97706'" onmouseout="this.style.background='#f59e0b'" onclick="openModal('modal-verify')">
@@ -1087,7 +1087,7 @@
             skeleton.style.display = 'none';
             content.style.display = 'block';
             content.classList.add('loaded');
-        }, 1200);
+        }, 120);
 
         document.getElementById('search-input').addEventListener('keyup', function() {
             let filter = this.value.toLowerCase();

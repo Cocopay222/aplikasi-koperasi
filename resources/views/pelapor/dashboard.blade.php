@@ -940,7 +940,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () {
         if(skeleton) skeleton.style.display = 'none';
         if(content) content.style.display = 'block';
-    }, 1200);
+    }, 120);
 
     @if(request('tab') === 'faq' || request('faq_search') || request('faq_kategori_id'))
         const faqTabBtn = document.getElementById('tab-btn-faq');

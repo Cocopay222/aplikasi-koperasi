@@ -262,7 +262,7 @@
             skeleton.style.display = 'none';
             content.style.display = 'flex';
             content.classList.add('loaded');
-        }, 800);
+        }, 120);
 
         // Modal Bantuan Support logic
         const supportTrigger = document.getElementById('support-modal-trigger');
