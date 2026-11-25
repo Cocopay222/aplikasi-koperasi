@@ -716,15 +716,7 @@
                 </div>
 
                 <div class="field" style="margin-top: 14px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <label style="margin-bottom: 0;">{{ __('messages.upload_lampiran_opsional') }}</label>
-                        <span style="font-size: 11.5px; color: #0284c7; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                            📋 Bisa Paste (Ctrl + V)
-                        </span>
-                    </div>
-                    <div style="font-size: 11.5px; color: #64748b; margin-bottom: 8px;">
-                        Pilih file atau tekan <b>Ctrl + V</b> di mana saja pada form ini untuk menempelkan screenshot layar.
-                    </div>
+                    <label>{{ __('messages.upload_lampiran_opsional') }}</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input type="file" id="lampiran_input" name="lampiran[]" multiple accept=".jpg,.jpeg,.png,.mp4,.pdf,.doc,.docx,.xlsx,.csv,.pptx,.ppsx,.xlsm,.docm,.xlsb,.zip,.rar" style="flex: 1; width:100%; font-size: calc(13px * var(--text-scale, 1)); font-family:var(--font-body); padding:8px; border:1.5px dashed var(--line); border-radius:8px; background:var(--paper); cursor:pointer;" onchange="handleLampiranFileChange(this)">
                         <button type="button" id="clear_lampiran_btn" style="display: none; padding: 8px 12px; background: #fee2e2; color: #ef4444; border: 1px solid #f87171; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;" onclick="clearAllLampiran()">{{ __('messages.hapus_lampiran') }}</button>
