@@ -59,7 +59,6 @@
                         <th width="120">{{ __('messages.id_laporan') }}</th>
                         <th width="120">{{ __('messages.col_tanggal') }}</th>
                         <th width="160">{{ __('messages.aplikasi') }}</th>
-                        <th width="110">Urgensi</th>
                         <th>{{ __('messages.permasalahan') }}</th>
                         <th width="120">{{ __('messages.status') }}</th>
                         <th width="100">{{ __('messages.aksi') }}</th>
@@ -74,19 +73,6 @@
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">{{ $t->tanggal_input->format('H:i') }}</div>
                         </td>
                         <td><div class="cat-tag">{{ $t->aplikasi->nama_aplikasi }}</div></td>
-                        @php
-                            $urgensi = $t->urgensi ?? 'Sedang';
-                            $urgensiColor = match($urgensi) {
-                                'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                                'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                                default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                            };
-                        @endphp
-                        <td>
-                            <span style="background: {{ $urgensiColor['bg'] }}; color: {{ $urgensiColor['color'] }}; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; white-space: nowrap;">
-                                ⚡ {{ $urgensi }}
-                            </span>
-                        </td>
                         <td>
                             <div style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500;">
                                 {{ $t->permasalahan }}
@@ -236,22 +222,6 @@
                 <div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">{{ __('messages.kategori') }}</div>
                     <div style="font-size: 0.95rem; color: var(--ink); font-weight: 500;">{{ $t->kategori->nama_kategori ?? '-' }}</div>
-                </div>
-                <div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tingkat Urgensi</div>
-                    @php
-                        $mUrgensi = $t->urgensi ?? 'Sedang';
-                        $mUrgensiColor = match($mUrgensi) {
-                            'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                            'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                            default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                        };
-                    @endphp
-                    <div>
-                        <span style="background: {{ $mUrgensiColor['bg'] }}; color: {{ $mUrgensiColor['color'] }}; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
-                            ⚡ {{ $mUrgensi }}
-                        </span>
-                    </div>
                 </div>
                 <div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">PIC Tim Support</div>
@@ -597,14 +567,6 @@
                         @foreach($aplikasis as $app)
                             <option value="{{ $app->aplikasi_id }}" {{ $t->aplikasi_id == $app->aplikasi_id ? 'selected' : '' }}>{{ $app->nama_aplikasi }}</option>
                         @endforeach
-                    </select>
-                </div>
-                <div class="field" style="margin-bottom: 16px;">
-                    <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tingkat Urgensi</label>
-                    <select name="urgensi" style="width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--font-body); font-size: 14px;">
-                        <option value="Rendah" {{ ($t->urgensi ?? 'Sedang') === 'Rendah' ? 'selected' : '' }}>🟢 Rendah (Pertanyaan umum / Tidak mengganggu operasional)</option>
-                        <option value="Sedang" {{ ($t->urgensi ?? 'Sedang') === 'Sedang' ? 'selected' : '' }}>🟡 Sedang (Kendala wajar / Ada alternatif lain)</option>
-                        <option value="Tinggi" {{ ($t->urgensi ?? 'Sedang') === 'Tinggi' ? 'selected' : '' }}>🔴 Tinggi (Sistem kritis lumpuh / Butuh penanganan segera)</option>
                     </select>
                 </div>
                 <div class="field" style="margin-bottom: 16px;">

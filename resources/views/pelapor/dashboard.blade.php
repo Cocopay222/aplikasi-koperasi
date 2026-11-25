@@ -93,17 +93,6 @@
                             </div>
                             <div class="meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span>{{ $t->aplikasi->nama_aplikasi }} &middot; {{ $t->tanggal_input->format('d M Y') }} &middot; {{ $t->tanggal_input->format('H:i') }}</span>
-                                @php
-                                    $urgensi = $t->urgensi ?? 'Sedang';
-                                    $urgensiColor = match($urgensi) {
-                                        'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                                        'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                                        default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                                    };
-                                @endphp
-                                <span style="background: {{ $urgensiColor['bg'] }}; color: {{ $urgensiColor['color'] }}; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
-                                    ⚡ {{ $urgensi }}
-                                </span>
                                 @if($t->rating)
                                     <span style="color: #f59e0b; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 2px;">
                                         ★ {{ $t->rating }}/5
@@ -277,22 +266,6 @@
                 <div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">{{ __('messages.kategori') }}</div>
                     <div style="font-size: 0.95rem; color: var(--ink); font-weight: 500;">{{ $t->kategori->nama_kategori ?? '-' }}</div>
-                </div>
-                <div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tingkat Urgensi</div>
-                    @php
-                        $mUrgensi = $t->urgensi ?? 'Sedang';
-                        $mUrgensiColor = match($mUrgensi) {
-                            'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                            'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                            default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                        };
-                    @endphp
-                    <div>
-                        <span style="background: {{ $mUrgensiColor['bg'] }}; color: {{ $mUrgensiColor['color'] }}; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
-                            ⚡ {{ $mUrgensi }}
-                        </span>
-                    </div>
                 </div>
                 <div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">PIC Tim Support</div>
@@ -607,14 +580,6 @@
                     </select>
                 </div>
                 <div class="field" style="margin-bottom: 16px;">
-                    <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tingkat Urgensi</label>
-                    <select name="urgensi" style="width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--font-body); font-size: 14px;">
-                        <option value="Rendah" {{ ($t->urgensi ?? 'Sedang') === 'Rendah' ? 'selected' : '' }}>Rendah (Pertanyaan / Konsultasi)</option>
-                        <option value="Sedang" {{ ($t->urgensi ?? 'Sedang') === 'Sedang' ? 'selected' : '' }}>Sedang (Gangguan Normal)</option>
-                        <option value="Tinggi" {{ ($t->urgensi ?? 'Sedang') === 'Tinggi' ? 'selected' : '' }}>Tinggi (Mendesak / Operasional Macet)</option>
-                    </select>
-                </div>
-                <div class="field" style="margin-bottom: 16px;">
                     <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">{{ __('messages.deskripsi_kendala') }}</label>
                     <textarea name="permasalahan" required style="width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--font-body); font-size: 14px; min-height: 100px;">{{ $t->permasalahan }}</textarea>
                 </div>
@@ -735,36 +700,6 @@
                     @error('aplikasi_id') <div style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="field" style="margin-top: 14px;">
-                    <label style="display: flex; align-items: center; justify-content: space-between;">
-                        <span>Tingkat Urgensi / Prioritas</span>
-                        <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">Pilih sesuai dampak kendala</span>
-                    </label>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px;">
-                        <label style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--paper); transition: all 0.2s;" class="urgensi-radio-label" onclick="selectUrgensi(this, 'Rendah')">
-                            <input type="radio" name="urgensi" value="Rendah" style="margin-top: 2px;">
-                            <div>
-                                <div style="font-weight: 600; font-size: 13px; color: #0284c7;">Rendah</div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Konsultasi / Tanya</div>
-                            </div>
-                        </label>
-                        <label style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1.5px solid #f59e0b; border-radius: 8px; cursor: pointer; background: #fffbeb; transition: all 0.2s;" class="urgensi-radio-label" onclick="selectUrgensi(this, 'Sedang')">
-                            <input type="radio" name="urgensi" value="Sedang" checked style="margin-top: 2px;">
-                            <div>
-                                <div style="font-weight: 600; font-size: 13px; color: #d97706;">Sedang</div>
-                                <div style="font-size: 11px; color: #b45309; line-height: 1.3;">Gangguan Normal</div>
-                            </div>
-                        </label>
-                        <label style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--paper); transition: all 0.2s;" class="urgensi-radio-label" onclick="selectUrgensi(this, 'Tinggi')">
-                            <input type="radio" name="urgensi" value="Tinggi" style="margin-top: 2px;">
-                            <div>
-                                <div style="font-weight: 600; font-size: 13px; color: #dc2626;">Tinggi</div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Operasional Macet</div>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
                 <div class="field">
                     <label>{{ __('messages.deskripsi_kendala') }}</label>
                     <textarea name="permasalahan" id="permasalahan_input" required placeholder="{{ __('messages.tuliskan_detail') }}">{{ old('permasalahan') }}</textarea>
@@ -838,17 +773,6 @@ function switchDashTab(tabName, btn) {
             el.style.animation = '';
         });
     }
-}
-
-function selectUrgensi(label, val) {
-    document.querySelectorAll('.urgensi-radio-label').forEach(l => {
-        l.style.borderColor = 'var(--line)';
-        l.style.background = 'var(--paper)';
-    });
-    label.style.borderColor = val === 'Tinggi' ? '#dc2626' : (val === 'Sedang' ? '#f59e0b' : '#0284c7');
-    label.style.background = val === 'Tinggi' ? '#fef2f2' : (val === 'Sedang' ? '#fffbeb' : '#f4f5fa');
-    const radio = label.querySelector('input[type="radio"]');
-    if (radio) radio.checked = true;
 }
 
 function handleLampiranFileChange(input) {

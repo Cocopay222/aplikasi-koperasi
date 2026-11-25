@@ -128,19 +128,6 @@
         <tr class="clickable-row hoverable-row" data-target="modal-preview-{{ $t->ticket_id }}" style="cursor: pointer;">
             <td class="mono" style="color: var(--text-muted); font-size: 0.85rem; white-space: nowrap;">
                 <div>{{ $t->ticket_id }}</div>
-                @php
-                    $urg = $t->urgensi ?? 'Sedang';
-                    $urgColor = match($urg) {
-                        'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                        'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                        default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                    };
-                @endphp
-                <div style="margin-top: 4px;">
-                    <span style="background: {{ $urgColor['bg'] }}; color: {{ $urgColor['color'] }}; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; font-family: var(--font-body); white-space: nowrap;">
-                        ⚡ {{ $urg }}
-                    </span>
-                </div>
             </td>
             <td style="font-weight: 500; color: var(--ink); font-size: 0.9rem; white-space: nowrap;">{{ $t->pelapor->instansi->nama_instansi ?? '-' }}</td>
             <td>
@@ -468,22 +455,12 @@
                     $hoursLeft = max(0, round($targetSla - $hoursElapsed, 1));
                     $slaPercent = min(100, round(($hoursElapsed / $targetSla) * 100));
                 }
-                $mUrgensi = $t->urgensi ?? 'Sedang';
-                $mUrgColor = match($mUrgensi) {
-                    'Tinggi' => ['bg' => 'rgba(239, 68, 68, 0.12)', 'color' => '#dc2626'],
-                    'Rendah' => ['bg' => 'rgba(2, 132, 199, 0.12)', 'color' => '#0284c7'],
-                    default => ['bg' => 'rgba(217, 119, 6, 0.12)', 'color' => '#d97706'],
-                };
             @endphp
 
-            {{-- SLA Tracker & Urgensi Box --}}
+            {{-- SLA Tracker Box --}}
             <div style="margin-top: 16px; background: var(--paper-sunken); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="background: {{ $mUrgColor['bg'] }}; color: {{ $mUrgColor['color'] }}; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">
-                            ⚡ Urgensi: {{ $mUrgensi }}
-                        </span>
-                    </div>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--ink);">Pemantauan SLA</span>
                     <span style="font-size: 0.8rem; font-weight: 600; color: #5F9EA0; background: rgba(95, 158, 160, 0.1); padding: 2px 8px; border-radius: 6px;">Target SLA: {{ $targetSla }} Jam</span>
                 </div>
                 @if($isDone)
