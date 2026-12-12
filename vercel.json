@@ -45,10 +45,10 @@
         "VIEW_COMPILED_PATH": "/tmp",
         "LARAVEL_STORAGE_PATH": "/tmp/storage",
         "DB_CONNECTION": "pgsql",
-        "DB_HOST": "db.otwraoiqocjjckmvylgf.supabase.co",
-        "DB_PORT": "5432",
+        "DB_HOST": "aws-0-ap-southeast-1.pooler.supabase.com",
+        "DB_PORT": "6543",
         "DB_DATABASE": "postgres",
-        "DB_USERNAME": "postgres",
+        "DB_USERNAME": "postgres.otwraoiqocjjckmvylgf",
         "DB_PASSWORD": "Athafatthi11"
     }
 }
