@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SupportFlow</title>
+    <title>Superflow</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : '1' }}">
@@ -524,10 +524,10 @@
             </div>
             <div class="tx">
                 @if(Auth::check() && Auth::user()->role === \App\Enums\UserRole::SUPPORT)
-                    <strong>SupportFlow</strong>
+                    <strong>Superflow</strong>
                     <span style="text-transform: uppercase;">{{ __('messages.tim_support') ?? 'TIM SUPPORT' }}</span>
                 @else
-                    <strong>SupportFlow</strong>
+                    <strong>Superflow</strong>
                     <span>Tracker System</span>
                 @endif
             </div>
@@ -649,9 +649,9 @@
             <div>
                 <h1>@yield('page_title', 'Dashboard')</h1>
                 @if(Auth::check() && Auth::user()->role === \App\Enums\UserRole::SUPPORT)
-                    <div class="tag">@yield('page_subtitle', 'SupportFlow')</div>
+                    <div class="tag">@yield('page_subtitle', 'Superflow')</div>
                 @else
-                    <div class="tag">@yield('page_subtitle', 'SupportFlow')</div>
+                    <div class="tag">@yield('page_subtitle', 'Superflow')</div>
                 @endif
             </div>
             <div class="app-topbar-right" style="display: flex; align-items: center;">
@@ -781,7 +781,7 @@
 <div class="mobile-top-header">
     <div class="m-left">
         <div class="m-title">
-            <strong>@yield('page_title', 'Dashboard')</strong> / @yield('page_subtitle', 'SupportFlow')
+            <strong>@yield('page_title', 'Dashboard')</strong> / @yield('page_subtitle', 'Superflow')
         </div>
     </div>
     <div class="m-right" style="display: flex; align-items: center; gap: 8px;">

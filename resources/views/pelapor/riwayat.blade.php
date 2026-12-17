@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', __('messages.title_riwayat'))
-@section('page_subtitle', 'SupportFlow')
+@section('page_subtitle', 'Superflow')
 
 
 @section('content')

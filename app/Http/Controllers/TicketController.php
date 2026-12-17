@@ -17,7 +17,11 @@ class TicketController extends Controller
     // --- PELAPOR METHODS ---
     public function pelaporDashboard(Request $request)
     {
-        $tickets = Ticket::where('pelapor_id', Auth::id())->latest('tanggal_input')->take(5)->get();
+        $tickets = Ticket::with(['aplikasi', 'kategori', 'picSupport', 'comments.user'])
+            ->where('pelapor_id', Auth::id())
+            ->latest('tanggal_input')
+            ->take(5)
+            ->get();
         $aplikasis = MasterAplikasi::where('is_active', true)->get();
         
         $totalOpen = Ticket::where('pelapor_id', Auth::id())->whereIn('status', [\App\Enums\TicketStatus::OPEN, \App\Enums\TicketStatus::PROSES])->count();

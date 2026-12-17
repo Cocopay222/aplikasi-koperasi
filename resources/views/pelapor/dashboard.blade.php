@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Dashboard')
-@section('page_subtitle', 'SupportFlow')
+@section('page_subtitle', 'Superflow')
 
 
 @section('content')
@@ -92,7 +92,7 @@
                                 <p>{{ $t->penyelesaian ?? __('messages.belum_ada_catatan') }}</p>
                             </div>
                             <div class="meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <span>{{ $t->aplikasi->nama_aplikasi }} &middot; {{ $t->tanggal_input->format('d M Y') }} &middot; {{ $t->tanggal_input->format('H:i') }}</span>
+                                <span>{{ $t->aplikasi?->nama_aplikasi ?? '-' }} &middot; {{ $t->tanggal_input->format('d M Y') }} &middot; {{ $t->tanggal_input->format('H:i') }}</span>
                                 @if($t->rating)
                                     <span style="color: #f59e0b; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 2px;">
                                         ★ {{ $t->rating }}/5

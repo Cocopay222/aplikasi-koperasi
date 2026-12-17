@@ -13,7 +13,7 @@ $_ENV['APP_SERVICES_CACHE'] = '/tmp/services.php';
 
 // Auto invalidate stale compiled blade templates in /tmp across deployments
 $versionFile = '/tmp/blade_version.txt';
-$deployVer = '20261217_v6';
+$deployVer = '20261217_v7';
 if (!file_exists($versionFile) || @file_get_contents($versionFile) !== $deployVer) {
     foreach (glob('/tmp/*.php') as $bladeFile) {
         @unlink($bladeFile);

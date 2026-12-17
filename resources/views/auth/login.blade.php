@@ -88,7 +88,7 @@
                 <div class="brand">
                     <img src="{{ asset('logo.svg') }}" alt="Logo">
                     <div class="brand-text">
-                        <h2>SupportFlow</h2>
+                        <h2>Superflow</h2>
                         <p>{{ __('messages.portal_layanan_dukungan_koperasi') ?? 'Portal Layanan &amp; Dukungan Koperasi' }}</p>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
 
                 {{-- Footer Info --}}
                 <div style="margin-top: auto; position: relative; z-index: 10; font-size: 11px; color: rgba(255, 255, 255, 0.75); font-family: var(--font-mono); display: flex; align-items: center; gap: 10px; padding-top: 24px;">
-                    <span>&copy; SupportFlow</span>
+                    <span>&copy; Superflow</span>
                     <span>&bull;</span>
                     <span>{{ __('messages.portal_pelaporan_mitra') ?? 'Portal Pelaporan Mitra' }}</span>
                 </div>
@@ -236,7 +236,7 @@
             </div>
 
             <!-- WhatsApp -->
-            <a href="https://wa.me/6285795085540?text=Halo,%20saya%20ingin%20bertanya%20terkait%20SupportFlow" target="_blank" style="text-decoration: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 16px; background: var(--paper, #fff); transition: background 0.2s; cursor: pointer;" onmouseover="this.style.background='var(--paper-sunken, #f8f9fa)'" onmouseout="this.style.background='var(--paper, #fff)'">
+            <a href="https://wa.me/6285795085540?text=Halo,%20saya%20ingin%20bertanya%20terkait%20Superflow" target="_blank" style="text-decoration: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 16px; background: var(--paper, #fff); transition: background 0.2s; cursor: pointer;" onmouseover="this.style.background='var(--paper-sunken, #f8f9fa)'" onmouseout="this.style.background='var(--paper, #fff)'">
                 <div style="background: var(--brand-primary-soft, rgba(229, 57, 53, 0.05)); width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <img src="{{ asset('whatsapp.png') }}" alt="WhatsApp" style="width: 20px; height: 20px; object-fit: contain;">
                 </div>

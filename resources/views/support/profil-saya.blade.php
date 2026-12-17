@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Profil Saya')
-@section('page_subtitle', 'SupportFlow')
+@section('page_subtitle', 'Superflow')
 
 @section('sidebar_menu')
     <a href="{{ route('support.dashboard') }}">
