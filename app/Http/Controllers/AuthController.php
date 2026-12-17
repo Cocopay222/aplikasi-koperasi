@@ -347,7 +347,14 @@ class AuthController extends Controller
             ]
         );
 
-        Mail::to($request->email)->send(new ResetPasswordMail($token, $request->email));
+        try {
+            Mail::to($request->email)->send(new ResetPasswordMail($token, $request->email));
+        } catch (\Throwable $e) {
+            \Log::error('Gagal mengirim email reset password: ' . $e->getMessage());
+            return back()->withErrors([
+                'email' => 'Gagal mengirim email reset kata sandi. Silakan hubungi Tim Support atau coba beberapa saat lagi.',
+            ])->withInput();
+        }
 
         return back()->with('success', __('messages.reset_link_sent'));
     }

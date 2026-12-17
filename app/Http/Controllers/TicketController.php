@@ -29,9 +29,10 @@ class TicketController extends Controller
         $faqsQuery = Faq::with('kategori')->active()->public();
         if ($request->filled('faq_search')) {
             $search = $request->faq_search;
-            $faqsQuery->where(function($q) use ($search) {
-                $q->where('pertanyaan', 'like', "%{$search}%")
-                  ->orWhere('jawaban', 'like', "%{$search}%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $faqsQuery->where(function($q) use ($search, $likeOp) {
+                $q->where('pertanyaan', $likeOp, "%{$search}%")
+                  ->orWhere('jawaban', $likeOp, "%{$search}%");
             });
         }
         if ($request->filled('faq_kategori_id')) {
@@ -271,9 +272,10 @@ class TicketController extends Controller
         
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('ticket_id', 'like', "%$search%")
-                  ->orWhere('permasalahan', 'like', "%$search%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('ticket_id', $likeOp, "%$search%")
+                  ->orWhere('permasalahan', $likeOp, "%$search%");
             });
         }
 
@@ -309,11 +311,12 @@ class TicketController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('ticket_id', 'like', "%$search%")
-                  ->orWhere('permasalahan', 'like', "%$search%")
-                  ->orWhereHas('pelapor.instansi', function($iq) use ($search) {
-                      $iq->where('nama_instansi', 'like', "%$search%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('ticket_id', $likeOp, "%$search%")
+                  ->orWhere('permasalahan', $likeOp, "%$search%")
+                  ->orWhereHas('pelapor.instansi', function($iq) use ($search, $likeOp) {
+                      $iq->where('nama_instansi', $likeOp, "%$search%");
                   });
             });
         }
@@ -424,7 +427,7 @@ class TicketController extends Controller
                 ],
                 [
                     'jawaban'     => $ticket->penyelesaian,
-                    'visibility'  => 'internal',
+                    'visibility'  => 'public',
                     'is_active'   => true,
                 ]
             );

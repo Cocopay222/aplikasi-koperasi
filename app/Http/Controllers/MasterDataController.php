@@ -164,12 +164,18 @@ class MasterDataController extends Controller
     public function storeKategori(Request $request)
     {
         $request->validate([
-            'nama_kategori' => 'required|string|max:255'
+            'nama_kategori' => 'required|string|max:255',
+            'sla_jam' => 'nullable|integer|min:1|max:720',
         ]);
 
-        MasterKategori::create([
-            'nama_kategori' => $request->nama_kategori
-        ]);
+        $payload = [
+            'nama_kategori' => $request->nama_kategori,
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('master_kategoris', 'sla_jam')) {
+            $payload['sla_jam'] = (int) $request->input('sla_jam', 24);
+        }
+
+        MasterKategori::create($payload);
 
         return back()->with('success', __('messages.cat_added'));
     }
@@ -177,13 +183,19 @@ class MasterDataController extends Controller
     public function updateKategori(Request $request, $id)
     {
         $request->validate([
-            'nama_kategori' => 'required|string|max:255'
+            'nama_kategori' => 'required|string|max:255',
+            'sla_jam' => 'nullable|integer|min:1|max:720',
         ]);
 
         $kategori = MasterKategori::findOrFail($id);
-        $kategori->update([
+        $payload = [
             'nama_kategori' => $request->nama_kategori,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('master_kategoris', 'sla_jam')) {
+            $payload['sla_jam'] = (int) $request->input('sla_jam', $kategori->sla_jam ?? 24);
+        }
+
+        $kategori->update($payload);
 
         return back()->with('success', __('messages.cat_updated'));
     }
@@ -283,6 +295,10 @@ class MasterDataController extends Controller
 
         if ($instansi->users()->count() > 0) {
             return back()->with('error', __('messages.error_hapus_koperasi_akun'));
+        }
+
+        if (\App\Models\ImplementasiKoperasi::where('instansi_id', $instansi->instansi_id)->exists()) {
+            return back()->with('error', 'Koperasi tidak dapat dihapus karena masih terhubung dengan data Implementasi & Go-Live.');
         }
 
         $instansi->delete();

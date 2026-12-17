@@ -29,12 +29,13 @@ class SuperAdminController extends Controller
 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('whatsapp', 'like', "%{$search}%")
-                  ->orWhereHas('instansi', function($iq) use ($search) {
-                      $iq->where('nama_instansi', 'like', "%{$search}%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('nama', $likeOp, "%{$search}%")
+                  ->orWhere('email', $likeOp, "%{$search}%")
+                  ->orWhere('whatsapp', $likeOp, "%{$search}%")
+                  ->orWhereHas('instansi', function($iq) use ($search, $likeOp) {
+                      $iq->where('nama_instansi', $likeOp, "%{$search}%");
                   });
             });
         }
@@ -85,7 +86,10 @@ class SuperAdminController extends Controller
                 $newInstansi = Instansi::create(['nama_instansi' => $request->instansi_baru]);
                 $data['instansi_id'] = $newInstansi->instansi_id;
             } else {
-                $instansi = Instansi::where('instansi_id', $data['instansi_id'])->first();
+                if (!ctype_digit((string) $data['instansi_id'])) {
+                    return back()->with('error', __('messages.instansi_tidak_valid'));
+                }
+                $instansi = Instansi::where('instansi_id', (int) $data['instansi_id'])->first();
                 if (!$instansi) {
                     return back()->with('error', __('messages.instansi_tidak_valid'));
                 }
@@ -121,6 +125,11 @@ class SuperAdminController extends Controller
         ]);
 
         $data = $request->only(['nama', 'email', 'role', 'instansi_id', 'whatsapp', 'nik', 'posisi']);
+
+        // Mencegah Super Admin menurunkan role akunnya sendiri
+        if ($user->user_id === Auth::id() && $data['role'] !== UserRole::SUPERADMIN->value) {
+            return back()->with('error', 'Anda tidak dapat mengubah peran akun Super Admin milik Anda sendiri.');
+        }
         
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
@@ -139,7 +148,10 @@ class SuperAdminController extends Controller
                 $newInstansi = Instansi::create(['nama_instansi' => $request->instansi_baru]);
                 $data['instansi_id'] = $newInstansi->instansi_id;
             } else {
-                $instansi = Instansi::where('instansi_id', $data['instansi_id'])->first();
+                if (!ctype_digit((string) $data['instansi_id'])) {
+                    return back()->with('error', __('messages.instansi_tidak_valid'));
+                }
+                $instansi = Instansi::where('instansi_id', (int) $data['instansi_id'])->first();
                 if (!$instansi) {
                     return back()->with('error', __('messages.instansi_tidak_valid'));
                 }

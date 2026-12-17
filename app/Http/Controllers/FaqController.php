@@ -78,9 +78,10 @@ class FaqController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('pertanyaan', 'like', "%{$search}%")
-                  ->orWhere('jawaban', 'like', "%{$search}%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('pertanyaan', $likeOp, "%{$search}%")
+                  ->orWhere('jawaban', $likeOp, "%{$search}%");
             });
         }
 
@@ -102,9 +103,10 @@ class FaqController extends Controller
 
         if ($request->filled('q')) {
             $search = $request->q;
-            $query->where(function($q) use ($search) {
-                $q->where('pertanyaan', 'like', "%{$search}%")
-                  ->orWhere('jawaban', 'like', "%{$search}%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('pertanyaan', $likeOp, "%{$search}%")
+                  ->orWhere('jawaban', $likeOp, "%{$search}%");
             });
         }
 

@@ -115,11 +115,12 @@ class ReportController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('ticket_id', 'like', "%{$search}%")
-                  ->orWhere('permasalahan', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor.instansi', function($iq) use ($search) {
-                      $iq->where('nama_instansi', 'like', "%{$search}%");
+            $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function($q) use ($search, $likeOp) {
+                $q->where('ticket_id', $likeOp, "%{$search}%")
+                  ->orWhere('permasalahan', $likeOp, "%{$search}%")
+                  ->orWhereHas('pelapor.instansi', function($iq) use ($search, $likeOp) {
+                      $iq->where('nama_instansi', $likeOp, "%{$search}%");
                   });
             });
         }

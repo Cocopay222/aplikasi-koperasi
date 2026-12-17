@@ -11,6 +11,11 @@ class MasterKategori extends Model
 
     protected $fillable = [
         'nama_kategori',
+        'sla_jam',
+    ];
+
+    protected $casts = [
+        'sla_jam' => 'integer',
     ];
 
     public function tickets()

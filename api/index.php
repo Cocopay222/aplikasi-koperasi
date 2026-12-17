@@ -1,5 +1,5 @@
 <?php
-ini_set('display_errors', '1');
+ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
 putenv('VIEW_COMPILED_PATH=/tmp');
@@ -13,7 +13,7 @@ $_ENV['APP_SERVICES_CACHE'] = '/tmp/services.php';
 
 // Auto invalidate stale compiled blade templates in /tmp across deployments
 $versionFile = '/tmp/blade_version.txt';
-$deployVer = '20261013_v5';
+$deployVer = '20261217_v6';
 if (!file_exists($versionFile) || @file_get_contents($versionFile) !== $deployVer) {
     foreach (glob('/tmp/*.php') as $bladeFile) {
         @unlink($bladeFile);
@@ -49,14 +49,20 @@ foreach ($dirsToCreate as $d) {
     }
 }
 
-// Force Supabase connection for Vercel Runtime
+// Configure Supabase Transaction Pooler (port 6543) for Vercel Serverless Runtime
+$dbHost = getenv('DB_HOST') ?: 'aws-0-ap-southeast-1.pooler.supabase.com';
+$dbPort = getenv('DB_PORT') ?: '6543';
+$dbDatabase = getenv('DB_DATABASE') ?: 'postgres';
+$dbUser = getenv('DB_USERNAME') ?: 'postgres.otwraoiqocjjckmvylgf';
+$dbPass = getenv('DB_PASSWORD') ?: 'Athafatthi11';
+
 $dbVars = [
     'DB_CONNECTION' => 'pgsql',
-    'DB_HOST' => 'aws-0-ap-southeast-1.pooler.supabase.com',
-    'DB_PORT' => '5432',
-    'DB_DATABASE' => 'postgres',
-    'DB_USERNAME' => 'postgres.otwraoiqocjjckmvylgf',
-    'DB_PASSWORD' => 'Athafatthi11'
+    'DB_HOST' => $dbHost,
+    'DB_PORT' => $dbPort,
+    'DB_DATABASE' => $dbDatabase,
+    'DB_USERNAME' => $dbUser,
+    'DB_PASSWORD' => $dbPass,
 ];
 foreach ($dbVars as $key => $val) {
     putenv("$key=$val");
@@ -64,10 +70,23 @@ foreach ($dbVars as $key => $val) {
     $_SERVER[$key] = $val;
 }
 
-try {
-    $pdoInit = new PDO("pgsql:host=aws-0-ap-southeast-1.pooler.supabase.com;port=5432;dbname=postgres", "postgres.otwraoiqocjjckmvylgf", "Athafatthi11");
-    $pdoInit->exec("UPDATE master_kategoris SET nama_kategori = 'Transaksi Super Link' WHERE nama_kategori IN ('Transaksi SAKTI.Link', 'Transaksi Sakti.Link', 'Transaksi Sakti Link', 'Transaksi Super.Link')");
-} catch (\Throwable $e) {}
+// One-time schema guard per cold container (ensure sla_jam column exists on master_kategoris)
+$slaFlag = '/tmp/sla_col_20261217.flag';
+if (!file_exists($slaFlag)) {
+    try {
+        $pdoInit = new PDO(
+            "pgsql:host={$dbHost};port={$dbPort};dbname={$dbDatabase}",
+            $dbUser,
+            $dbPass,
+            [PDO::ATTR_EMULATE_PREPARES => true]
+        );
+        $pdoInit->exec("ALTER TABLE master_kategoris ADD COLUMN IF NOT EXISTS sla_jam INTEGER NOT NULL DEFAULT 24");
+        @file_put_contents($slaFlag, '1');
+        $pdoInit = null;
+    } catch (\Throwable $e) {
+        error_log('SLA column guard skipped: ' . $e->getMessage());
+    }
+}
 
 try {
     // Direct /storage/ handler for high-performance and reliable serverless delivery
@@ -84,7 +103,11 @@ try {
     }
 
     if ($storageTarget) {
-        $path = ltrim($storageTarget, '/');
+        $path = ltrim(str_replace('\\', '/', $storageTarget), '/');
+        if ($path === '' || str_contains($path, '..')) {
+            http_response_code(403);
+            exit;
+        }
         
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $extMimes = [
@@ -124,10 +147,16 @@ try {
 
         // 3. Query Supabase database
         try {
-            $pdo = new PDO("pgsql:host=aws-0-ap-southeast-1.pooler.supabase.com;port=5432;dbname=postgres", "postgres.otwraoiqocjjckmvylgf", "Athafatthi11");
+            $pdo = new PDO(
+                "pgsql:host={$dbHost};port={$dbPort};dbname={$dbDatabase}",
+                $dbUser,
+                $dbPass,
+                [PDO::ATTR_EMULATE_PREPARES => true]
+            );
             $stmt = $pdo->prepare("SELECT mime_type, original_name, content FROM uploaded_files WHERE path = ? OR path LIKE ? LIMIT 1");
             $stmt->execute([$path, "%$path"]);
             $file = $stmt->fetch(PDO::FETCH_ASSOC);
+            $pdo = null;
 
             if ($file && !empty($file['content'])) {
                 $binary = base64_decode($file['content']);
@@ -150,23 +179,9 @@ try {
             }
         } catch (\Throwable $e) {}
     }
-    if (isset($_SERVER['REQUEST_URI']) && str_starts_with($_SERVER['REQUEST_URI'], '/db-test')) {
-        echo "<h1>DB TEST</h1>";
-        try {
-            $pdo = new PDO("pgsql:host=aws-0-ap-southeast-1.pooler.supabase.com;port=5432;dbname=postgres", "postgres.otwraoiqocjjckmvylgf", "Athafatthi11");
-            echo "✅ Connected to Supabase!<br>";
-            
-        } catch (\PDOException $e) {
-            echo "❌ PDO Error: " . $e->getMessage();
-        }
-        exit;
-    }
     require __DIR__ . '/../public/index.php';
 } catch (\Throwable $e) {
-    echo "<h1>Fatal Error on Vercel:</h1>";
-    echo "<pre>";
-    echo "Message: " . $e->getMessage() . "\n";
-    echo "File: " . $e->getFile() . ":" . $e->getLine() . "\n";
-    echo "Stack trace:\n" . $e->getTraceAsString();
-    echo "</pre>";
+    error_log('Vercel Runtime Error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    echo "<h1>Terjadi Kesalahan pada Server</h1><p>Silakan muat ulang halaman beberapa saat lagi.</p>";
 }
