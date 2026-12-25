@@ -1,4 +1,4 @@
-# SupportFlow
+# Superflow
 
 <div align="center">
 
@@ -15,7 +15,7 @@
 
 ## Tentang Proyek
 
-**SupportFlow** adalah aplikasi web berbasis Laravel yang dirancang untuk memudahkan pengelolaan tiket support, pelaporan, dan rekapitulasi antar instansi atau koperasi. Sistem ini menyediakan solusi terpadu untuk manajemen tiket support dengan antarmuka yang intuitif dan responsif.
+**Superflow** adalah aplikasi web berbasis Laravel yang dirancang untuk memudahkan pengelolaan tiket support, pelaporan, dan rekapitulasi antar instansi atau koperasi. Sistem ini menyediakan solusi terpadu untuk manajemen tiket support dengan antarmuka yang intuitif dan responsif.
 
 ## Fitur Utama
 
@@ -74,8 +74,6 @@ Sebelum memulai, pastikan Anda memiliki:
 - **MySQL** >= 8.0
 - **Git**
 
-</div>
-
 ## Panduan Instalasi
 
 ### 1. Clone Repositori
@@ -108,7 +106,7 @@ php artisan key:generate
 Kemudian edit file `.env` dan sesuaikan konfigurasi berikut:
 
 ```env
-APP_NAME="SupportFlow"
+APP_NAME="Superflow"
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://localhost:8000
@@ -275,7 +273,7 @@ Proyek ini dilisensikan di bawah lisensi MIT - lihat file [LICENSE](LICENSE) unt
 
 <div align="center">
 
-**[kembali ke atas](#supportflow)**
+**[kembali ke atas](#superflow)**
 
 Dibuat dengan ❤️ untuk mempermudah operasional pengelolaan tiket layanan bantuan.
 
