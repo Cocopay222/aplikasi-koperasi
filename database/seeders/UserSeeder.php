@@ -11,19 +11,19 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Super Admin
+        // Admin (Super Admin)
         User::updateOrCreate(
-            ['email' => 'superadmin@superdesk.com'],
+            ['email' => 'admin@koperasi.com'],
             [
-                'nama' => 'Super Admin Radith',
-                'password' => Hash::make('password123'),
+                'nama' => 'Admin Koperasi',
+                'password' => Hash::make('admin1234'),
                 'role' => UserRole::SUPERADMIN->value,
                 'instansi_id' => null,
                 'is_verified' => true,
             ]
         );
 
-        // Support User (Admin)
+        // Support User
         User::updateOrCreate(
             ['email' => 'support@spr.co.id'],
             [
@@ -43,17 +43,6 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'role' => UserRole::PELAPOR->value,
                 'instansi_id' => 1, // Asumsi ID 1 adalah Koperasi Kredit Sejahtera dari MasterDataSeeder
-                'is_verified' => true,
-            ]
-        );
-        // Admin Koperasi Baru
-        User::updateOrCreate(
-            ['email' => 'admin@koperasi.com'],
-            [
-                'nama' => 'Admin Koperasi',
-                'password' => Hash::make('admin1234'),
-                'role' => UserRole::SUPERADMIN->value,
-                'instansi_id' => null,
                 'is_verified' => true,
             ]
         );

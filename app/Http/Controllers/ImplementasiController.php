@@ -113,9 +113,47 @@ class ImplementasiController extends Controller
     }
 
     /**
-     * Menyimpan data implementasi baru
+     * Menyimpan data implementasi baru (Refactored dengan Extract Method)
      */
     public function store(Request $request)
+    {
+        $this->validateImplementasiRequest($request);
+
+        $instansiId = $this->resolveInstansiId($request->instansi_id);
+        $nomorImplementasi = $this->generateNomorImplementasi();
+        $anggotaHadirStr = $this->formatAnggotaHadir($request->anggota_hadir, $request->posisi_anggota);
+        $tempatGoLive = $this->resolveTempatGoLive($request);
+        $beritaAcaraPath = $this->storeBeritaAcaraFile($request);
+
+        $dataToSave = $this->buildStorePayload(
+            $request,
+            $instansiId,
+            $nomorImplementasi,
+            $anggotaHadirStr,
+            $tempatGoLive,
+            $beritaAcaraPath
+        );
+
+        $implementasi = ImplementasiKoperasi::create($dataToSave);
+
+        if (is_array($request->aplikasi_id)) {
+            $implementasi->aplikasis()->sync($request->aplikasi_id);
+        }
+
+        $this->seedDefaultChecklists($implementasi);
+        $this->logImplementasiActivity(
+            $implementasi->id,
+            'Data Implementasi Dibuat',
+            'Pelatihan selesai, lanjut ke follow up kesiapan.'
+        );
+
+        return redirect()->route('implementasi.index')->with('success', __('messages.impl_added'));
+    }
+
+    /**
+     * Validasi input form tambah/ubah implementasi
+     */
+    private function validateImplementasiRequest(Request $request): void
     {
         $instansiRules = is_numeric($request->instansi_id)
             ? 'required|exists:instansis,instansi_id'
@@ -143,48 +181,114 @@ class ImplementasiController extends Controller
             'status_go_live' => 'nullable|string',
             'status' => 'nullable|string',
         ]);
+    }
 
-        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual) setelah validasi lolos
-        $instansiId = $request->instansi_id;
-        if (!empty($instansiId) && !is_numeric($instansiId)) {
-            $newInstansi = \App\Models\Instansi::firstOrCreate(
-                ['nama_instansi' => trim($instansiId)],
+    /**
+     * Ambil ID instansi yang dipilih atau buat koperasi baru jika diketik manual
+     */
+    private function resolveInstansiId($instansiInput)
+    {
+        if (!empty($instansiInput) && !is_numeric($instansiInput)) {
+            $newInstansi = Instansi::firstOrCreate(
+                ['nama_instansi' => trim($instansiInput)],
                 ['jenis_instansi' => 'KSP']
             );
-            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
+            return $newInstansi->instansi_id;
         }
 
-        // Generate Nomor Implementasi: IMP/SUPER/YYYY/001
+        return $instansiInput;
+    }
+
+    /**
+     * Generate nomor urut implementasi otomatis (Format: IMP/SUPER/YYYY/001)
+     */
+    private function generateNomorImplementasi(): string
+    {
         $year = date('Y');
-        $lastImpl = ImplementasiKoperasi::whereYear('created_at', $year)->orderBy('id', 'desc')->first();
+        $lastImpl = ImplementasiKoperasi::whereYear('created_at', $year)
+            ->orderBy('id', 'desc')
+            ->first();
+
         $nextNumber = $lastImpl ? intval(substr($lastImpl->nomor_implementasi, -3)) + 1 : 1;
-        $nomor_implementasi = 'IMP/SUPER/' . $year . '/' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+        return 'IMP/SUPER/' . $year . '/' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Format daftar anggota hadir beserta posisinya menjadi string rapi
+     */
+    private function formatAnggotaHadir($anggotaHadir, $posisiAnggota): string
+    {
+        if (!is_array($anggotaHadir)) {
+            return '';
+        }
 
         $anggotaList = [];
-        if (is_array($request->anggota_hadir)) {
-            foreach ($request->anggota_hadir as $idx => $nama) {
-                $nama = trim($nama);
-                if (empty($nama)) continue;
-                $posisi = isset($request->posisi_anggota[$idx]) ? trim($request->posisi_anggota[$idx]) : '';
-                $anggotaList[] = !empty($posisi) ? "$nama ($posisi)" : $nama;
+        foreach ($anggotaHadir as $idx => $nama) {
+            $nama = trim($nama);
+            if (empty($nama)) {
+                continue;
             }
+            $posisi = isset($posisiAnggota[$idx]) ? trim($posisiAnggota[$idx]) : '';
+            $anggotaList[] = !empty($posisi) ? "{$nama} ({$posisi})" : $nama;
         }
-        $anggotaHadirStr = implode(', ', $anggotaList);
 
+        return implode(', ', $anggotaList);
+    }
+
+    /**
+     * Tentukan nilai tempat Go-Live (mengambil detail_lokasi jika memilih 'Lokasi')
+     */
+    private function resolveTempatGoLive(Request $request): ?string
+    {
         $tempatGoLive = $request->tempat_go_live;
         if ($tempatGoLive === 'Lokasi' && $request->filled('detail_lokasi')) {
-            $tempatGoLive = trim($request->detail_lokasi);
+            return trim($request->detail_lokasi);
         }
 
-        $dataToSave = [
-            'nomor_implementasi' => $nomor_implementasi,
-            'instansi_id' => $request->instansi_id,
+        return $tempatGoLive;
+    }
+
+    /**
+     * Simpan file PDF berita acara jika diunggah
+     */
+    private function storeBeritaAcaraFile(Request $request, ?string $existingPath = null): ?string
+    {
+        if (!$request->hasFile('berita_acara')) {
+            return $existingPath;
+        }
+
+        if ($existingPath) {
+            \App\Models\UploadedFile::deleteFile($existingPath, 'public');
+        }
+
+        return \App\Models\UploadedFile::storeUploadedFile(
+            $request->file('berita_acara'),
+            'berita_acara',
+            'public'
+        );
+    }
+
+    /**
+     * Susun array atribut untuk penyimpanan implementasi baru
+     */
+    private function buildStorePayload(
+        Request $request,
+        $instansiId,
+        string $nomorImplementasi,
+        string $anggotaHadirStr,
+        ?string $tempatGoLive,
+        ?string $beritaAcaraPath
+    ): array {
+        return [
+            'nomor_implementasi' => $nomorImplementasi,
+            'instansi_id' => $instansiId,
             'kantor_cabang' => $request->kantor_cabang,
-            'aplikasi_id' => is_array($request->aplikasi_id) ? $request->aplikasi_id[0] : $request->aplikasi_id, // Backward compatibility
+            'aplikasi_id' => is_array($request->aplikasi_id) ? $request->aplikasi_id[0] : $request->aplikasi_id,
             'tanggal_pelatihan' => $request->tanggal_pelatihan,
             'tanggal_selesai' => $request->tanggal_selesai ?? $request->tanggal_pelatihan,
             'metode_pelatihan' => $request->metode_pelatihan,
-            'berita_acara' => $request->hasFile('berita_acara') ? \App\Models\UploadedFile::storeUploadedFile($request->file('berita_acara'), 'berita_acara', 'public') : null,
+            'berita_acara' => $beritaAcaraPath,
             'nama_trainer' => is_array($request->nama_trainer) ? implode(', ', array_filter($request->nama_trainer)) : null,
             'anggota_hadir' => $anggotaHadirStr,
             'kontak_pic' => is_array($request->kontak_pic) ? implode(', ', array_filter($request->kontak_pic)) : $request->kontak_pic,
@@ -201,15 +305,13 @@ class ImplementasiController extends Controller
             'tindakan_berikutnya' => 'Follow-Up Kesiapan Koperasi',
             'pic_tindakan' => $anggotaHadirStr ?: 'Tim Support',
         ];
+    }
 
-        $implementasi = ImplementasiKoperasi::create($dataToSave);
-
-        // Sync pivot table
-        if (is_array($request->aplikasi_id)) {
-            $implementasi->aplikasis()->sync($request->aplikasi_id);
-        }
-
-        // Auto-generate checklists
+    /**
+     * Buat seluruh item checklist standar (Readiness, Migrasi, dan Running Monitoring)
+     */
+    private function seedDefaultChecklists(ImplementasiKoperasi $implementasi): void
+    {
         $defaultChecklists = [
             // Readiness Checklists
             ['kategori' => 'Data Utama', 'nama_item' => 'Data anggota tersedia'],
@@ -220,7 +322,7 @@ class ImplementasiController extends Controller
             ['kategori' => 'Keuangan', 'nama_item' => 'Data COA tersedia'],
             ['kategori' => 'Master', 'nama_item' => 'Data produk simpanan tersedia'],
             ['kategori' => 'Master', 'nama_item' => 'Data produk pinjaman tersedia'],
-            
+
             // Migrasi Checklists
             ['kategori' => 'Migrasi', 'nama_item' => 'Migrasi Data Anggota'],
             ['kategori' => 'Migrasi', 'nama_item' => 'Migrasi Data Simpanan Modal'],
@@ -231,7 +333,7 @@ class ImplementasiController extends Controller
             ['kategori' => 'Migrasi', 'nama_item' => 'Migrasi Data Kode Pos'],
             ['kategori' => 'Migrasi', 'nama_item' => 'Migrasi Data Perkiraan'],
             ['kategori' => 'Migrasi', 'nama_item' => 'Migrasi Kelengkapan Data Anggota'],
-            
+
             // Running Monitoring Checklists
             ['kategori' => 'Running - Aplikasi', 'nama_item' => 'Aplikasi dapat diakses/login dengan normal'],
             ['kategori' => 'Running - Aplikasi', 'nama_item' => 'Aplikasi dapat digunakan tanpa error'],
@@ -265,15 +367,19 @@ class ImplementasiController extends Controller
                 'nama_item' => $chk['nama_item'],
             ]);
         }
+    }
 
+    /**
+     * Catat riwayat aktivitas pada log implementasi
+     */
+    private function logImplementasiActivity(int $implementasiId, string $aktivitas, ?string $catatan = null): void
+    {
         ImplementasiLog::create([
-            'implementasi_id' => $implementasi->id,
+            'implementasi_id' => $implementasiId,
             'user_id' => Auth::id(),
-            'aktivitas' => 'Data Implementasi Dibuat',
-            'catatan' => 'Pelatihan selesai, lanjut ke follow up kesiapan.'
+            'aktivitas' => $aktivitas,
+            'catatan' => $catatan,
         ]);
-
-        return redirect()->route('implementasi.index')->with('success', __('messages.impl_added'));
     }
 
     /**
@@ -454,84 +560,31 @@ class ImplementasiController extends Controller
             $request->merge(['waktu_go_live' => str_replace('.', ':', trim($request->waktu_go_live))]);
         }
 
-        $instansiRules = is_numeric($request->instansi_id)
-            ? 'required|exists:instansis,instansi_id'
-            : 'required|string|max:255';
+        $this->validateImplementasiRequest($request);
 
-        $request->validate([
-            'instansi_id' => $instansiRules,
-            'aplikasi_id' => 'required|array',
-            'aplikasi_id.*' => 'required|exists:master_aplikasis,aplikasi_id',
-            'tanggal_pelatihan' => 'required|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_pelatihan',
-            'metode_pelatihan' => 'required|string',
-            'berita_acara' => 'nullable|file|mimes:pdf|max:5120',
-            'nama_trainer' => 'nullable|array',
-            'nama_trainer.*' => 'nullable|string',
-            'anggota_hadir' => 'required|array',
-            'anggota_hadir.*' => 'required|string',
-            'kontak_pic' => 'required|array',
-            'kontak_pic.*' => 'required|string',
-            'email_pic' => 'nullable|email',
-            'catatan_pelatihan' => 'nullable|string',
-            'target_go_live' => 'nullable|date',
-            'waktu_go_live' => 'nullable|date_format:H:i',
-            'tempat_go_live' => 'nullable|string',
-            'status_go_live' => 'nullable|string',
-            'status' => 'nullable|string',
-        ]);
-
-        // Cek jika instansi_id berupa string teks (koperasi baru diketik manual) setelah validasi lolos
-        $instansiId = $request->instansi_id;
-        if (!empty($instansiId) && !is_numeric($instansiId)) {
-            $newInstansi = \App\Models\Instansi::firstOrCreate(
-                ['nama_instansi' => trim($instansiId)],
-                ['jenis_instansi' => 'KSP']
-            );
-            $request->merge(['instansi_id' => $newInstansi->instansi_id]);
-        }
-
-        $berita_acara_path = $implementasi->berita_acara;
-        if ($request->hasFile('berita_acara')) {
-            if ($implementasi->berita_acara) {
-                \App\Models\UploadedFile::deleteFile($implementasi->berita_acara, 'public');
-            }
-            $berita_acara_path = \App\Models\UploadedFile::storeUploadedFile($request->file('berita_acara'), 'berita_acara', 'public');
-        }
-
-        $anggotaList = [];
-        if (is_array($request->anggota_hadir)) {
-            foreach ($request->anggota_hadir as $idx => $nama) {
-                $nama = trim($nama);
-                if (empty($nama)) continue;
-                $posisi = isset($request->posisi_anggota[$idx]) ? trim($request->posisi_anggota[$idx]) : '';
-                $anggotaList[] = !empty($posisi) ? "$nama ($posisi)" : $nama;
-            }
-        }
-        $anggotaHadirStr = implode(', ', $anggotaList);
+        $instansiId = $this->resolveInstansiId($request->instansi_id);
+        $beritaAcaraPath = $this->storeBeritaAcaraFile($request, $implementasi->berita_acara);
+        $anggotaHadirStr = $this->formatAnggotaHadir($request->anggota_hadir, $request->posisi_anggota);
 
         if ($request->status === 'Implementasi Selesai') {
             if ($implementasi->progres < 100) {
                 return redirect()->back()->withInput()->with('error', __('messages.error_impl_selesai_progres'));
             }
-            if ($implementasi->status_tindakan !== 'Implementasi Selesai') {
+            if (!in_array($implementasi->status_tindakan, ['Selesai', 'Implementasi Selesai'], true)) {
                 return redirect()->back()->withInput()->with('error', __('messages.error_impl_selesai_tindakan'));
             }
         }
 
-        $tempatGoLive = $request->tempat_go_live;
-        if ($tempatGoLive === 'Lokasi' && $request->filled('detail_lokasi')) {
-            $tempatGoLive = trim($request->detail_lokasi);
-        }
+        $tempatGoLive = $this->resolveTempatGoLive($request);
 
         $dataToUpdate = [
-            'instansi_id' => $request->instansi_id,
+            'instansi_id' => $instansiId,
             'kantor_cabang' => $request->kantor_cabang,
-            'aplikasi_id' => is_array($request->aplikasi_id) ? $request->aplikasi_id[0] : $request->aplikasi_id, // Backward compatibility
+            'aplikasi_id' => is_array($request->aplikasi_id) ? $request->aplikasi_id[0] : $request->aplikasi_id,
             'tanggal_pelatihan' => $request->tanggal_pelatihan,
             'tanggal_selesai' => $request->tanggal_selesai ?? $request->tanggal_pelatihan,
             'metode_pelatihan' => $request->metode_pelatihan,
-            'berita_acara' => $berita_acara_path,
+            'berita_acara' => $beritaAcaraPath,
             'nama_trainer' => is_array($request->nama_trainer) ? implode(', ', array_filter($request->nama_trainer)) : null,
             'anggota_hadir' => $anggotaHadirStr,
             'kontak_pic' => is_array($request->kontak_pic) ? implode(', ', array_filter($request->kontak_pic)) : $request->kontak_pic,
@@ -550,17 +603,15 @@ class ImplementasiController extends Controller
 
         $implementasi->update($dataToUpdate);
 
-        // Sync pivot table
         if (is_array($request->aplikasi_id)) {
             $implementasi->aplikasis()->sync($request->aplikasi_id);
         }
 
-        ImplementasiLog::create([
-            'implementasi_id' => $implementasi->id,
-            'user_id' => Auth::id(),
-            'aktivitas' => 'Data Implementasi Diperbarui',
-            'catatan' => 'Data implementasi diperbarui melalui form edit.'
-        ]);
+        $this->logImplementasiActivity(
+            $implementasi->id,
+            'Data Implementasi Diperbarui',
+            'Data implementasi diperbarui melalui form edit.'
+        );
 
         $implementasi->updateProgres();
         $implementasi->checkAndSetGoLiveDate();
